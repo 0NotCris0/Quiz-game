@@ -23,12 +23,12 @@
       <input type="text" id="nombre-jugador" placeholder="Escribe tu nombre">
 
       <label for="tipo-quiz">Tipo de quiz</label>
-      <select id="tipo-quiz">
-        <option value="Tipo 1">Tipo 1</option>
-        <option value="Tipo 2">Tipo 2</option>
+      <select id="tipo-quiz" disabled>
+        <option value="">Cargando categorías...</option>
       </select>
 
-      <button type="button" id="btn-empezar">Empezar</button>
+      <button type="button" id="btn-empezar" disabled>Cargando...</button>
+      <p id="estado-carga" role="status" aria-live="polite"></p>
     </section>
 
     <section id="pantalla-juego" class="pantalla oculto">
@@ -75,6 +75,7 @@
     </footer>
   </main>
 
+  <script src="js/preguntas.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>
