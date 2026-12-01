@@ -27,6 +27,10 @@
         <option value="">Cargando categorías...</option>
       </select>
 
+      <label for="cantidad-preguntas">Número de preguntas</label>
+      <select id="cantidad-preguntas" disabled aria-describedby="cantidad-disponible"></select>
+      <p id="cantidad-disponible" class="cantidad-disponible" aria-live="polite"></p>
+
       <button type="button" id="btn-empezar" disabled>Cargando...</button>
       <p id="estado-carga" role="status" aria-live="polite"></p>
     </section>
@@ -37,11 +41,17 @@
       <div class="info-juego">
         <p id="progreso">Pregunta 1 de 5</p>
         <p>Puntos: <span id="puntuacion">0</span></p>
-        <p>Tiempo: <span id="temporizador">15</span></p>
+
+      </div>
+
+      <p class="tiempo-etiqueta">Tiempo restante: <span id="temporizador">15</span> s</p>
+      <div class="temporizador-barra" role="progressbar" aria-label="Tiempo restante" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" id="progreso-tiempo">
+        <div id="barra-tiempo" class="barra-tiempo"></div>
       </div>
 
       <h2 id="pregunta">Pregunta de ejemplo</h2>
 
+      <p id="aviso-tiempo" role="status" aria-live="polite"></p>
       <div id="opciones">
         <button type="button" id="opcion-0" class="opcion">Opción 1</button>
         <button type="button" id="opcion-1" class="opcion">Opción 2</button>

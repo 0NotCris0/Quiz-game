@@ -2,9 +2,16 @@
 
 # Instrucciones de uso
 
+## Abrir el juego
+
+Accede a la versión publicada en GitHub Pages desde el enlace del repositorio. Para ejecutarlo en tu ordenador, abre el proyecto con Live Server o ejecuta `python -m http.server 8000` desde la carpeta del proyecto y visita `http://localhost:8000`. No abras `index.html` directamente: el navegador puede bloquear la carga del JSON.
+
+Las preguntas están en `dades/preguntas.json`; `js/preguntas.js` las carga y valida, y `js/script.js` gestiona la partida.
+
 ## Cómo se juega
 
-- Cada categoría contiene **15 preguntas**.
+- Cada categoría contiene **15 preguntas**. Elige cuántas quieres responder antes de empezar.
+- Las preguntas de la categoría se mezclan antes de seleccionar las de la partida.
 - Las preguntas se muestran de una en una y tienen **cuatro opciones**.
 - Solo una opción es correcta.
 - Selecciona una respuesta antes de que termine el tiempo.
@@ -25,7 +32,8 @@ La puntuación se actualiza durante la partida. Al terminar, se muestra la puntu
 - Cada pregunta tiene un **tiempo límite**, mostrado mediante una cuenta atrás.
 - El contador comienza cuando aparece la pregunta.
 - Si respondes antes de que termine, el temporizador se detiene.
-- Si llega a **cero**, la pregunta cuenta como fallada y el juego pasa automáticamente a la siguiente.
+- Una barra se reduce y cambia de color a medida que queda menos tiempo.
+- Si llega a **cero**, la pregunta cuenta como fallada y se muestra la respuesta correcta. Pulsa **Siguiente** cuando quieras continuar.
 - El temporizador se restablece al comenzar cada nueva pregunta.
 
 ## Volver a jugar
@@ -52,7 +60,7 @@ Christian es el encargado de organizar el proyecto mediante GitHub Projects, pre
 - Preparar entre 10 y 15 preguntas para el quiz.
 - Crear cuatro opciones para cada pregunta e indicar la respuesta correcta.
 - Convertir las preguntas a un array de objetos JavaScript.
-- Integrar el array de preguntas en el archivo `script.js`.
+- Mantener las preguntas en `dades/preguntas.json`, que se carga mediante `js/preguntas.js`.
 - Comprobar que las preguntas se carguen correctamente.
 - Redactar las instrucciones del juego.
 - Explicar el funcionamiento de la puntuación y el temporizador.
@@ -123,7 +131,7 @@ Joan es el encargado de desarrollar el funcionamiento principal del juego median
 - Aplicar las clases CSS creadas por Adria para mostrar el resultado.
 - Bloquear las opciones después de responder.
 - Implementar el funcionamiento del botón Siguiente.
-- Controlar el índice de las preguntas para avanzar en orden.
+- Controlar el índice para avanzar por las preguntas previamente mezcladas.
 - Calcular los aciertos del jugador.
 - Actualizar la puntuación después de cada respuesta.
 - Guardar los aciertos y fallos en variables que Albert pueda utilizar.

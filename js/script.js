@@ -11,6 +11,11 @@ const pantallaResultats = document.getElementById("pantalla-resultados");
 
 const campNom = document.getElementById("nombre-jugador");
 const selectorTipus = document.getElementById("tipo-quiz");
+const selectorCantidad = document.getElementById("cantidad-preguntas");
+const cantidadDisponible = document.getElementById("cantidad-disponible");
+const avisoTiempo = document.getElementById("aviso-tiempo");
+const barraTiempo = document.getElementById("barra-tiempo");
+const progresoTiempo = document.getElementById("progreso-tiempo");
 
 const botoComencar = document.getElementById("btn-empezar");
 const botoSeguent = document.getElementById("btn-siguiente");
@@ -42,6 +47,7 @@ let fallades = 0;
 let puntuacio = 0;
 let tempsRestant = SEGONS_PER_PREGUNTA;
 let temporitzador = null;
+
 let respostaDonada = false;
 let partidaActiva = false;
 
@@ -79,6 +85,27 @@ function prepararTipus() {
             selectorTipus.appendChild(opcio);
         }
     }
+}
+
+// La cantidad disponible depende de la categoría seleccionada.
+function prepararCantidad() {
+    const total = preguntas.filter(pregunta => pregunta.tipo === selectorTipus.value).length;
+    const anterior = Number(selectorCantidad.value);
+    selectorCantidad.textContent = "";
+    for (let i = 1; i <= total; i++) {
+        const opcion = document.createElement("option");
+        opcion.value = i;
+        opcion.textContent = i === total ? `${i} (todas)` : i;
+        selectorCantidad.appendChild(opcion);
+    }
+    selectorCantidad.value = String(anterior > 0 ? Math.min(anterior, total) : total);
+    selectorCantidad.disabled = total === 0;
+    actualizarCantidadDisponible();
+}
+
+function actualizarCantidadDisponible() {
+    const total = preguntas.filter(pregunta => pregunta.tipo === selectorTipus.value).length;
+    cantidadDisponible.textContent = total ? `${selectorCantidad.value} de ${total} preguntas` : "No hay preguntas disponibles";
 }
 
 // ==================================================
@@ -120,6 +147,13 @@ function comencarPartida() {
         preguntesPartida[j] = temporal;
     }
 
+    const cantidad = Number(selectorCantidad.value);
+    if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > preguntesPartida.length) {
+        alert("Selecciona una cantidad de preguntas válida.");
+        return;
+    }
+    preguntesPartida = preguntesPartida.slice(0, cantidad);
+
     preguntaActual = 0;
     encerts = 0;
     fallades = 0;
@@ -137,7 +171,9 @@ function comencarPartida() {
 // ==================================================
 
 function mostrarPregunta() {
-    clearInterval(temporitzador);
+    cancelAnimationFrame(temporitzador);
+
+    avisoTiempo.textContent = "";
 
     const pregunta = preguntesPartida[preguntaActual];
 
@@ -155,6 +191,7 @@ function mostrarPregunta() {
 
     respostaDonada = false;
     botoSeguent.disabled = true;
+    botoSeguent.textContent = preguntaActual === preguntesPartida.length - 1 ? "Finalizar" : "Siguiente";
 
     iniciarTemporitzador();
 }
@@ -175,7 +212,7 @@ function comprovarResposta(opcio) {
     }
 
     respostaDonada = true;
-    clearInterval(temporitzador);
+    cancelAnimationFrame(temporitzador);
 
     const correcta = preguntesPartida[preguntaActual].correcta;
 
@@ -198,26 +235,45 @@ function comprovarResposta(opcio) {
 // TEMPORITZADOR
 // ==================================================
 
+// Sincroniza el contador numérico, la barra visual y su descripción accesible.
+function actualizarBarraTiempo() {
+    const porcentaje = tempsRestant / SEGONS_PER_PREGUNTA * 100;
+    textTemps.textContent = Math.ceil(tempsRestant);
+    barraTiempo.style.width = porcentaje + "%";
+    barraTiempo.classList.remove("tiempo-medio", "tiempo-critico");
+    if (porcentaje <= 100 / 3) {
+        barraTiempo.classList.add("tiempo-critico");
+    } else if (porcentaje <= 200 / 3) {
+        barraTiempo.classList.add("tiempo-medio");
+    }
+    progresoTiempo.setAttribute("aria-valuenow", Math.ceil(tempsRestant));
+}
+
 function iniciarTemporitzador() {
-    clearInterval(temporitzador);
+    cancelAnimationFrame(temporitzador);
 
     tempsRestant = SEGONS_PER_PREGUNTA;
-    textTemps.textContent = tempsRestant;
+    actualizarBarraTiempo();
 
-    temporitzador = setInterval(function () {
-        tempsRestant--;
-        textTemps.textContent = tempsRestant;
+    const inicio = performance.now();
+    function actualizarTiempo(ahora) {
+        tempsRestant = Math.max(0, SEGONS_PER_PREGUNTA - (ahora - inicio) / 1000);
+        actualizarBarraTiempo();
 
         if (tempsRestant <= 0) {
-            clearInterval(temporitzador);
+            cancelAnimationFrame(temporitzador);
 
             respostaDonada = true;
             fallades++;
             bloquejarOpcions();
-
-            avancarPregunta();
+            botonsOpcions[preguntesPartida[preguntaActual].correcta].classList.add("correcta");
+            avisoTiempo.textContent = `¡Tiempo agotado! Esta es la respuesta correcta. Pulsa ${botoSeguent.textContent} para continuar.`;
+            botoSeguent.disabled = false;
+        } else {
+            temporitzador = requestAnimationFrame(actualizarTiempo);
         }
-    }, 1000);
+    }
+    temporitzador = requestAnimationFrame(actualizarTiempo);
 }
 
 // ==================================================
@@ -229,7 +285,8 @@ function avancarPregunta() {
         return;
     }
 
-    clearInterval(temporitzador);
+    cancelAnimationFrame(temporitzador);
+
     preguntaActual++;
 
     if (preguntaActual < preguntesPartida.length) {
@@ -244,7 +301,7 @@ function avancarPregunta() {
 // ==================================================
 
 function acabarPartida() {
-    clearInterval(temporitzador);
+    cancelAnimationFrame(temporitzador);
     partidaActiva = false;
 
     resultatNom.textContent = nomJugador;
@@ -256,7 +313,9 @@ function acabarPartida() {
 }
 
 function tornarAInici() {
-    clearInterval(temporitzador);
+    cancelAnimationFrame(temporitzador);
+
+    avisoTiempo.textContent = "";
 
     partidaActiva = false;
     preguntesPartida = [];
@@ -268,7 +327,7 @@ function tornarAInici() {
     tempsRestant = SEGONS_PER_PREGUNTA;
 
     textPuntuacio.textContent = puntuacio;
-    textTemps.textContent = tempsRestant;
+    actualizarBarraTiempo();
     botoSeguent.disabled = true;
 
     mostrarPantalla(pantallaInici);
@@ -287,6 +346,8 @@ botoComencar.addEventListener("click", function () {
 });
 botoSeguent.addEventListener("click", avancarPregunta);
 botoReiniciar.addEventListener("click", tornarAInici);
+selectorTipus.addEventListener("change", prepararCantidad);
+selectorCantidad.addEventListener("change", actualizarCantidadDisponible);
 
 for (let i = 0; i < botonsOpcions.length; i++) {
     botonsOpcions[i].addEventListener("click", function () {
@@ -301,6 +362,7 @@ inicialitzarQuiz();
 async function inicialitzarQuiz() {
     botoComencar.disabled = true;
     selectorTipus.disabled = true;
+    selectorCantidad.disabled = true;
     botoComencar.textContent = "Cargando...";
     const estatCarrega = document.getElementById("estado-carga");
     estatCarrega.textContent = "Cargando las preguntas...";
@@ -308,6 +370,7 @@ async function inicialitzarQuiz() {
     try {
         preguntas = await cargarPreguntas();
         prepararTipus();
+        prepararCantidad();
         selectorTipus.disabled = false;
         botoComencar.textContent = "Empezar";
         estatCarrega.textContent = "";

@@ -248,7 +248,7 @@ button:disabled {
 /* Pantalla de juego */
 .info-juego {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.3rem;
   padding: 0.4rem 0 0.6rem;
   border-bottom: 3px solid var(--cian);
@@ -321,6 +321,61 @@ button:disabled {
 
 .opcion:is(.correcta, .incorrecta)::before {
   color: inherit;
+}
+
+.cantidad-disponible {
+  margin: 0.35rem 0 0;
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+
+.tiempo-etiqueta {
+  margin: 0.9rem 0 0.35rem;
+  color: var(--suave);
+  text-align: center;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#aviso-tiempo:not(:empty)::before {
+  content: "⏱ ";
+}
+
+#aviso-tiempo:not(:empty) {
+  color: #ffce75;
+  font-weight: 750;
+  text-align: center;
+}
+
+/* Barra de tiempo: cian, dorado y rosa según el tiempo restante. */
+.temporizador-barra {
+  height: 0.5rem;
+  margin: 0 0 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #25304a;
+}
+
+.barra-tiempo {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #008ae5, #16f4ff);
+  transition: background 0.3s;
+}
+
+.barra-tiempo.tiempo-medio {
+  background: linear-gradient(90deg, #ff9a19, #ffe46d);
+
+}
+
+.barra-tiempo.tiempo-critico {
+  background: linear-gradient(90deg, #e32362, #ff7b99);
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-tiempo { transition: none; }
 }
 
 /* Pantalla de resultados */
