@@ -20,7 +20,8 @@
       <h1>Quiz<br>Arena</h1>
 
       <label for="nombre-jugador">Nombre del jugador</label>
-      <input type="text" id="nombre-jugador" placeholder="Escribe tu nombre">
+      <input type="text" id="nombre-jugador" maxlength="30" placeholder="Escribe tu nombre" aria-describedby="aviso-nombre">
+      <p id="aviso-nombre" class="cantidad-disponible">Tu nombre y resultado aparecerán en el ranking público.</p>
 
       <label for="tipo-quiz">Tipo de quiz</label>
       <select id="tipo-quiz" disabled>
@@ -33,6 +34,8 @@
 
       <button type="button" id="btn-empezar" disabled>Cargando...</button>
       <p id="estado-carga" role="status" aria-live="polite"></p>
+      <button type="button" id="btn-ranking">Ver ranking de esta selección</button>
+      <div id="ranking-inicio" class="ranking oculto" aria-live="polite"></div>
     </section>
 
     <section id="pantalla-juego" class="pantalla oculto">
@@ -52,6 +55,7 @@
       <h2 id="pregunta">Pregunta de ejemplo</h2>
 
       <p id="aviso-tiempo" role="status" aria-live="polite"></p>
+      <p id="estadistica-pregunta" class="estadistica-pregunta" aria-live="polite"></p>
       <div id="opciones">
         <button type="button" id="opcion-0" class="opcion">Opción 1</button>
         <button type="button" id="opcion-1" class="opcion">Opción 2</button>
@@ -77,6 +81,8 @@
         <p>Fallos: <span id="resultado-fallos">0</span></p>
       </div>
 
+      <div id="estado-guardado" role="status" aria-live="polite"></div>
+      <div id="ranking-resultados" class="ranking" aria-live="polite"></div>
       <button type="button" id="btn-reiniciar">Reiniciar</button>
     </section>
 
@@ -86,6 +92,7 @@
   </main>
 
   <script src="js/preguntas.js"></script>
+  <script src="js/supabase.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>

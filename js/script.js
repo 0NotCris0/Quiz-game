@@ -16,6 +16,10 @@ const cantidadDisponible = document.getElementById("cantidad-disponible");
 const avisoTiempo = document.getElementById("aviso-tiempo");
 const barraTiempo = document.getElementById("barra-tiempo");
 const progresoTiempo = document.getElementById("progreso-tiempo");
+const estadisticaPregunta = document.getElementById("estadistica-pregunta");
+const rankingInicio = document.getElementById("ranking-inicio");
+const rankingResultados = document.getElementById("ranking-resultados");
+const estadoGuardado = document.getElementById("estado-guardado");
 
 const botoComencar = document.getElementById("btn-empezar");
 const botoSeguent = document.getElementById("btn-siguiente");
@@ -50,6 +54,9 @@ let temporitzador = null;
 
 let respostaDonada = false;
 let partidaActiva = false;
+let inicioPregunta = 0;
+let tiempoPartida = 0;
+let versionRanking = 0;
 
 // ==================================================
 // PANTALLES
@@ -153,6 +160,7 @@ function comencarPartida() {
         return;
     }
     preguntesPartida = preguntesPartida.slice(0, cantidad);
+    tiempoPartida = 0;
 
     preguntaActual = 0;
     encerts = 0;
@@ -174,6 +182,8 @@ function mostrarPregunta() {
     cancelAnimationFrame(temporitzador);
 
     avisoTiempo.textContent = "";
+    estadisticaPregunta.textContent = "";
+    inicioPregunta = performance.now();
 
     const pregunta = preguntesPartida[preguntaActual];
 
@@ -215,6 +225,8 @@ function comprovarResposta(opcio) {
     cancelAnimationFrame(temporitzador);
 
     const correcta = preguntesPartida[preguntaActual].correcta;
+    tiempoPartida += Math.min(SEGONS_PER_PREGUNTA, (performance.now() - inicioPregunta) / 1000);
+    registrarYMostrarEstadistica(preguntesPartida[preguntaActual], opcio === correcta);
 
     if (opcio === correcta) {
         encerts++;
@@ -264,6 +276,8 @@ function iniciarTemporitzador() {
             cancelAnimationFrame(temporitzador);
 
             respostaDonada = true;
+            tiempoPartida += SEGONS_PER_PREGUNTA;
+            registrarYMostrarEstadistica(preguntesPartida[preguntaActual], false);
             fallades++;
             bloquejarOpcions();
             botonsOpcions[preguntesPartida[preguntaActual].correcta].classList.add("correcta");
@@ -310,10 +324,24 @@ function acabarPartida() {
     resultatFallades.textContent = fallades;
 
     mostrarPantalla(pantallaResultats);
+    const categoria = selectorTipus.value;
+    const total = preguntesPartida.length;
+    const resultado = {jugador: nomJugador, categoria, total_preguntas: total, aciertos: encerts, tiempo_segundos: Math.ceil(tiempoPartida)};
+    estadoGuardado.textContent = "Guardando resultado...";
+    rankingResultados.textContent = "";
+    const version = ++versionRanking;
+    guardarResultado(resultado).then(() => {
+        if (version !== versionRanking) return;
+        estadoGuardado.textContent = "Resultado guardado en el ranking.";
+        mostrarRanking(rankingResultados, categoria, total);
+    }).catch(() => {
+        if (version === versionRanking) estadoGuardado.textContent = "No se pudo guardar el resultado. Puedes seguir jugando.";
+    });
 }
 
 function tornarAInici() {
     cancelAnimationFrame(temporitzador);
+    versionRanking++;
 
     avisoTiempo.textContent = "";
 
@@ -348,11 +376,71 @@ botoSeguent.addEventListener("click", avancarPregunta);
 botoReiniciar.addEventListener("click", tornarAInici);
 selectorTipus.addEventListener("change", prepararCantidad);
 selectorCantidad.addEventListener("change", actualizarCantidadDisponible);
+document.getElementById("btn-ranking").addEventListener("click", function () {
+    rankingInicio.classList.remove("oculto");
+    mostrarRanking(rankingInicio, selectorTipus.value, Number(selectorCantidad.value));
+});
+selectorTipus.addEventListener("change", actualizarRankingInicio);
+selectorCantidad.addEventListener("change", actualizarRankingInicio);
 
 for (let i = 0; i < botonsOpcions.length; i++) {
     botonsOpcions[i].addEventListener("click", function () {
         comprovarResposta(i);
     });
+}
+
+// Las estadísticas no interrumpen la partida si la conexión falla.
+async function registrarYMostrarEstadistica(pregunta, correcta) {
+    try {
+        await registrarRespuestaGlobal(pregunta, correcta);
+        const [id, datos] = await Promise.all([identificadorPregunta(pregunta), obtenerEstadisticas()]);
+        if (!partidaActiva || preguntesPartida[preguntaActual] !== pregunta) return;
+        const dato = datos.find(item => item.pregunta_id === id);
+        if (dato && dato.respuestas > 0) {
+            const porcentaje = Math.round(dato.aciertos / dato.respuestas * 100);
+            estadisticaPregunta.textContent = `${porcentaje} % de aciertos · ${dato.respuestas} respuestas`;
+        }
+    } catch (error) {
+        if (partidaActiva && preguntesPartida[preguntaActual] === pregunta) {
+            estadisticaPregunta.textContent = "Estadísticas no disponibles.";
+        }
+    }
+}
+
+// El ranking se filtra para comparar partidas del mismo tamaño y categoría.
+async function mostrarRanking(contenedor, categoria, cantidad) {
+    const version = (contenedor.versionConsulta || 0) + 1;
+    contenedor.versionConsulta = version;
+    contenedor.textContent = "Cargando ranking...";
+    try {
+        const resultados = await obtenerRanking(categoria, cantidad);
+        if (contenedor.versionConsulta !== version) return;
+        contenedor.textContent = "";
+        const titulo = document.createElement("h3");
+        titulo.textContent = `Top 10 · ${categoria} · ${cantidad} preguntas`;
+        contenedor.appendChild(titulo);
+        if (!resultados.length) {
+            const mensaje = document.createElement("p");
+            mensaje.textContent = "Todavía no hay resultados para esta selección.";
+            contenedor.appendChild(mensaje);
+            return;
+        }
+        const lista = document.createElement("ol");
+        resultados.forEach(resultado => {
+            const fila = document.createElement("li");
+            fila.textContent = `${resultado.jugador} — ${resultado.aciertos}/${resultado.total_preguntas} · ${resultado.tiempo_segundos} s`;
+            lista.appendChild(fila);
+        });
+        contenedor.appendChild(lista);
+    } catch (error) {
+        if (contenedor.versionConsulta === version) contenedor.textContent = "No se pudo cargar el ranking.";
+    }
+}
+
+function actualizarRankingInicio() {
+    if (!rankingInicio.classList.contains("oculto")) {
+        mostrarRanking(rankingInicio, selectorTipus.value, Number(selectorCantidad.value));
+    }
 }
 
 // Preparem la pàgina quan s'obre.

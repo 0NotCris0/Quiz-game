@@ -27,6 +27,7 @@ function crearJuego() {
     document: { getElementById: element, querySelectorAll: () => opciones, createElement: () => element('option-' + Math.random()) },
     setInterval(fn) { tick = fn; return 1; }, clearInterval() {}, setTimeout(fn) { context.pendiente = fn; return 2; }, clearTimeout() {},
     performance: { now: () => tiempo }, requestAnimationFrame(fn) { tick = fn; return 1; }, cancelAnimationFrame() {},
+    registrarRespuestaGlobal: () => Promise.resolve(), obtenerEstadisticas: () => Promise.resolve([]), identificadorPregunta: () => Promise.resolve('id'), guardarResultado: () => Promise.resolve(), obtenerRanking: () => Promise.resolve([]),
     cargarPreguntas: () => new Promise(() => {}), alert() {}, console, Math
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/script.js'), 'utf8'), context);

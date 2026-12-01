@@ -36,6 +36,12 @@ La puntuación se actualiza durante la partida. Al terminar, se muestra la puntu
 - Si llega a **cero**, la pregunta cuenta como fallada y se muestra la respuesta correcta. Pulsa **Siguiente** cuando quieras continuar.
 - El temporizador se restablece al comenzar cada nueva pregunta.
 
+## Ranking y estadísticas globales
+
+El ranking global muestra los diez mejores resultados por categoría y número de preguntas; se ordena por aciertos y, en caso de empate, por tiempo acumulado de respuesta. Se consulta desde el inicio o al acabar una partida. El resultado se guarda automáticamente y el nombre aparece públicamente. Tras responder se muestra el porcentaje de aciertos de esa pregunta, cuando hay conexión.
+
+Los datos se guardan en Supabase mediante la clave publicable del proyecto. Si falla la conexión, se puede seguir jugando, pero el resultado o las estadísticas pueden no guardarse. La clave de cada pregunta se calcula a partir de su categoría y texto sin modificar el JSON: si cambia cualquiera de los dos, empezarán estadísticas nuevas; preguntas con el mismo texto y categoría comparten estadísticas. Las respuestas y puntuaciones se envían desde el navegador y pueden manipularse, por lo que este ranking no es antitrampas.
+
 ## Volver a jugar
 
 Al finalizar la partida, pulsa **Reiniciar** para empezar de nuevo.
