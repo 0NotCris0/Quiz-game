@@ -328,6 +328,170 @@
       "Dr. Neo Cortex"
     ],
     "correcta": 1
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Qué componente ejecuta las instrucciones de los programas?",
+    "opciones": [
+      "Memoria RAM",
+      "Procesador (CPU)",
+      "Unidad SSD",
+      "Fuente de alimentación"
+    ],
+    "correcta": 1
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Qué memoria pierde su contenido cuando se apaga el ordenador?",
+    "opciones": [
+      "Memoria flash USB",
+      "Memoria ROM",
+      "Almacenamiento SSD",
+      "Memoria RAM"
+    ],
+    "correcta": 3
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Qué tipo de memoria usa un SSD convencional para guardar datos?",
+    "opciones": [
+      "Memoria flash NAND",
+      "Memoria RAM DDR",
+      "Memoria caché de la CPU",
+      "Memoria ROM de arranque"
+    ],
+    "correcta": 0
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Qué pieza contiene el zócalo de la CPU y las ranuras de la RAM en un PC de sobremesa?",
+    "opciones": [
+      "Tarjeta gráfica",
+      "Fuente de alimentación",
+      "Placa base",
+      "Unidad de almacenamiento"
+    ],
+    "correcta": 2
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Qué componente se encarga principalmente de renderizar los gráficos 3D de un videojuego?",
+    "opciones": [
+      "GPU",
+      "SSD",
+      "Fuente de alimentación",
+      "Tarjeta de red"
+    ],
+    "correcta": 0
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Qué componente convierte la corriente alterna del enchufe en corriente continua para un PC de sobremesa?",
+    "opciones": [
+      "Placa base",
+      "Regulador de ventiladores",
+      "Fuente de alimentación",
+      "Disipador"
+    ],
+    "correcta": 2
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Qué conexión transmite vídeo y audio digitales a un monitor o televisor?",
+    "opciones": [
+      "VGA",
+      "HDMI",
+      "Conector de audio de 3,5 mm",
+      "Puerto PS/2"
+    ],
+    "correcta": 1
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Para qué se aplica pasta térmica entre el procesador y el disipador?",
+    "opciones": [
+      "Para fijar el procesador al zócalo",
+      "Para alimentar el ventilador",
+      "Para aislar térmicamente el procesador",
+      "Para mejorar la transferencia de calor al disipador"
+    ],
+    "correcta": 3
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿En qué tipo de ranura se instala normalmente una tarjeta gráfica moderna de sobremesa?",
+    "opciones": [
+      "Ranura DIMM",
+      "Puerto SATA",
+      "Ranura PCIe x16",
+      "Zócalo de la CPU"
+    ],
+    "correcta": 2
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Qué firmware permite cambiar el orden de arranque en un PC moderno?",
+    "opciones": [
+      "UEFI",
+      "Controlador de vídeo",
+      "Sistema de archivos",
+      "Gestor de tareas"
+    ],
+    "correcta": 0
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Qué unidad de almacenamiento lee y escribe datos en platos magnéticos giratorios?",
+    "opciones": [
+      "Unidad SSD SATA",
+      "Memoria USB",
+      "Tarjeta SD",
+      "Disco duro HDD"
+    ],
+    "correcta": 3
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "Si una placa base solo admite DDR4, ¿qué memoria RAM necesita?",
+    "opciones": [
+      "DDR3",
+      "DDR4",
+      "DDR5",
+      "DDR2"
+    ],
+    "correcta": 1
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Cuál de estos periféricos sirve principalmente para introducir datos en el ordenador?",
+    "opciones": [
+      "Escáner",
+      "Impresora",
+      "Altavoz",
+      "Proyector"
+    ],
+    "correcta": 0
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Qué resolución corresponde a Full HD?",
+    "opciones": [
+      "1280 × 720",
+      "2560 × 1440",
+      "1920 × 1080",
+      "3840 × 2160"
+    ],
+    "correcta": 2
+  },
+  {
+    "tipo": "Hardware",
+    "pregunta": "¿Para qué sirve una pulsera antiestática durante el montaje de un ordenador?",
+    "opciones": [
+      "Para medir la potencia de la fuente",
+      "Para reducir el riesgo de descargas electrostáticas",
+      "Para detectar fallos de la RAM",
+      "Para comprobar la temperatura del procesador"
+    ],
+    "correcta": 1
   }
 ]
-
