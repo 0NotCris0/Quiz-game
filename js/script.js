@@ -170,6 +170,30 @@ function comencarPartida() {
         return;
     }
     preguntesPartida = preguntesPartida.slice(0, cantidad);
+
+    preguntesPartida = preguntesPartida.slice(0, cantidad);
+
+// Barrejar les opcions de cada pregunta.
+preguntesPartida = preguntesPartida.map(function (pregunta) {
+    const ordre = [0, 1, 2, 3];
+
+    for (let i = ordre.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        const temporal = ordre[i];
+        ordre[i] = ordre[j];
+        ordre[j] = temporal;
+    }
+
+    return {
+        ...pregunta,
+        opciones: ordre.map(function (posicio) {
+            return pregunta.opciones[posicio];
+        }),
+        correcta: ordre.indexOf(pregunta.correcta)
+    };
+});
+    
     tiempoPartida = 0;
     respuestasPartida = [];
 
