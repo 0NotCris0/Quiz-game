@@ -50,7 +50,7 @@
     </section>
 
     <section id="pantalla-juego" class="pantalla oculto">
-      <p class="etiqueta-pantalla">02 · Juego</p>
+      <p id="etiqueta-juego" class="etiqueta-pantalla">02 · Juego</p>
 
       <div class="info-juego">
         <p id="progreso">Pregunta 1 de 5</p>
@@ -58,12 +58,14 @@
 
       </div>
 
-      <p class="tiempo-etiqueta">Tiempo restante: <span id="temporizador">15</span> s</p>
-      <div class="temporizador-barra" role="progressbar" aria-label="Tiempo restante" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" id="progreso-tiempo">
-        <div id="barra-tiempo" class="barra-tiempo"></div>
+      <div id="bloque-tiempo">
+        <p class="tiempo-etiqueta">Tiempo restante: <span id="temporizador">15</span> s</p>
+        <div class="temporizador-barra" role="progressbar" aria-label="Tiempo restante" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15" id="progreso-tiempo">
+          <div id="barra-tiempo" class="barra-tiempo"></div>
+        </div>
       </div>
 
-      <h2 id="pregunta">Pregunta de ejemplo</h2>
+      <h2 id="pregunta" tabindex="-1">Pregunta de ejemplo</h2>
 
       <p id="aviso-tiempo" role="status" aria-live="polite"></p>
       <p id="estadistica-pregunta" class="estadistica-pregunta" aria-live="polite"></p>
@@ -99,6 +101,8 @@
       </section>
       <section class="panel-resultados" aria-labelledby="titulo-revision">
         <h3 id="titulo-revision">Revisión de respuestas</h3>
+        <p id="resumen-practica" class="resumen-mis-logros oculto" tabindex="-1"></p>
+        <button type="button" id="btn-practicar-fallos" class="boton-secundario oculto">Practicar mis fallos</button>
         <div id="lista-revision" class="lista-revision"></div>
       </section>
       <div id="estado-guardado" role="status" aria-live="polite"></div>
