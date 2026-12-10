@@ -379,7 +379,7 @@ button:disabled {
 }
 
 /* Clasificación y estadísticas globales */
-#btn-ranking {
+#btn-ranking, .boton-secundario {
   width: 100%;
   margin-top: 0.6rem;
   padding: 0.7rem;
@@ -404,6 +404,33 @@ button:disabled {
 .ranking p { margin: 0; }
 .estadistica-pregunta { color: var(--suave); text-align: center; font-size: 0.9rem; }
 #estado-guardado { margin-top: 0.8rem; color: var(--suave); text-align: center; }
+
+/* Logros y revisión de la partida */
+.panel-resultados {
+  margin-top: 1.3rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #7351a3;
+}
+.panel-resultados h3 { margin: 0 0 0.3rem; color: var(--cian); text-align: center; }
+.subtitulo-resultados { margin: 0 0 0.8rem; color: var(--suave); font-size: 0.85rem; text-align: center; }
+#pantalla-mis-logros h2 { margin: 0.6rem 0; text-align: center; }
+.resumen-mis-logros { margin: 0.8rem 0; color: var(--cian); font-weight: 800; text-align: center; }
+.lista-logros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+.logro { padding: 0.75rem; border: 1px solid #655b82; border-radius: 0.6rem; background: #17142d; overflow-wrap: anywhere; }
+.logro h4 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.logro p { margin: 0 0 0.5rem; color: var(--suave); font-size: 0.8rem; }
+.logro span { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
+.logro.conseguido { border-color: #ffce75; background: linear-gradient(140deg, #392242, #211735); box-shadow: 0 0 12px #ffb84c55; }
+.logro.conseguido span { color: #ffdc8c; }
+.logro.bloqueado { opacity: 0.65; }
+.lista-revision { display: grid; gap: 0.65rem; margin-top: 0.8rem; }
+.revision { padding: 0.8rem; border: 1px solid #5b6283; border-left: 4px solid #ffa23b; border-radius: 0.5rem; background: #121b32; overflow-wrap: anywhere; }
+.revision-correcta { border-left-color: #5ffa99; }
+.revision-incorrecta { border-left-color: #ff86ae; }
+.revision h4 { margin: 0 0 0.45rem; }
+.revision p { margin: 0.2rem 0; font-size: 0.9rem; }
+.revision-estadistica { color: var(--suave); }
+@media (max-width: 360px) { .lista-logros { grid-template-columns: 1fr; } }
 
 /* Pantalla de resultados */
 #pantalla-resultados > p:not(.etiqueta-pantalla) {

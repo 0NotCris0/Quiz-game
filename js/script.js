@@ -8,6 +8,7 @@ let preguntas = [];
 const pantallaInici = document.getElementById("pantalla-inicio");
 const pantallaJoc = document.getElementById("pantalla-juego");
 const pantallaResultats = document.getElementById("pantalla-resultados");
+const pantallaMisLogros = document.getElementById("pantalla-mis-logros");
 
 const campNom = document.getElementById("nombre-jugador");
 const selectorTipus = document.getElementById("tipo-quiz");
@@ -57,6 +58,9 @@ let partidaActiva = false;
 let inicioPregunta = 0;
 let tiempoPartida = 0;
 let versionRanking = 0;
+let respuestasPartida = [];
+let progresoLogros = cargarProgresoLogros();
+let logrosGuardados = true;
 
 // ==================================================
 // PANTALLES
@@ -66,6 +70,7 @@ function mostrarPantalla(pantalla) {
     pantallaInici.classList.add("oculto");
     pantallaJoc.classList.add("oculto");
     pantallaResultats.classList.add("oculto");
+    pantallaMisLogros.classList.add("oculto");
 
     pantalla.classList.remove("oculto");
 }
@@ -161,6 +166,7 @@ function comencarPartida() {
     }
     preguntesPartida = preguntesPartida.slice(0, cantidad);
     tiempoPartida = 0;
+    respuestasPartida = [];
 
     preguntaActual = 0;
     encerts = 0;
@@ -225,7 +231,9 @@ function comprovarResposta(opcio) {
     cancelAnimationFrame(temporitzador);
 
     const correcta = preguntesPartida[preguntaActual].correcta;
-    tiempoPartida += Math.min(SEGONS_PER_PREGUNTA, (performance.now() - inicioPregunta) / 1000);
+    const segundosRespuesta = Math.min(SEGONS_PER_PREGUNTA, (performance.now() - inicioPregunta) / 1000);
+    tiempoPartida += segundosRespuesta;
+    respuestasPartida.push(crearRegistroRespuesta(preguntesPartida[preguntaActual], opcio, segundosRespuesta));
     registrarYMostrarEstadistica(preguntesPartida[preguntaActual], opcio === correcta);
 
     if (opcio === correcta) {
@@ -277,6 +285,7 @@ function iniciarTemporitzador() {
 
             respostaDonada = true;
             tiempoPartida += SEGONS_PER_PREGUNTA;
+            respuestasPartida.push(crearRegistroRespuesta(preguntesPartida[preguntaActual], null, SEGONS_PER_PREGUNTA));
             registrarYMostrarEstadistica(preguntesPartida[preguntaActual], false);
             fallades++;
             bloquejarOpcions();
@@ -330,6 +339,9 @@ function acabarPartida() {
     estadoGuardado.textContent = "Guardando resultado...";
     rankingResultados.textContent = "";
     const version = ++versionRanking;
+    progresoLogros = actualizarProgresoLogros(progresoLogros, respuestasPartida, categoria, categoriasDelJuego());
+    logrosGuardados = guardarProgresoLogros(progresoLogros);
+    mostrarResumenPartida(respuestasPartida, version);
     guardarResultado(resultado).then(() => {
         if (version !== versionRanking) return;
         estadoGuardado.textContent = "Resultado guardado en el ranking.";
@@ -347,6 +359,7 @@ function tornarAInici() {
 
     partidaActiva = false;
     preguntesPartida = [];
+    respuestasPartida = [];
     preguntaActual = 0;
     encerts = 0;
     fallades = 0;
@@ -374,6 +387,8 @@ botoComencar.addEventListener("click", function () {
 });
 botoSeguent.addEventListener("click", avancarPregunta);
 botoReiniciar.addEventListener("click", tornarAInici);
+document.getElementById("btn-mis-logros").addEventListener("click", mostrarMisLogros);
+document.getElementById("btn-volver-logros").addEventListener("click", () => mostrarPantalla(pantallaInici));
 selectorTipus.addEventListener("change", prepararCantidad);
 selectorCantidad.addEventListener("change", actualizarCantidadDisponible);
 document.getElementById("btn-ranking").addEventListener("click", function () {
@@ -387,6 +402,97 @@ for (let i = 0; i < botonsOpcions.length; i++) {
     botonsOpcions[i].addEventListener("click", function () {
         comprovarResposta(i);
     });
+}
+
+// Construimos los elementos con textContent para no interpretar el contenido como HTML.
+function mostrarResumenPartida(respuestas, version) {
+    const listaLogros = document.getElementById("lista-logros");
+    const listaRevision = document.getElementById("lista-revision");
+    listaLogros.textContent = "";
+    listaRevision.textContent = "";
+
+    for (const logro of calcularLogros(respuestas)) {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = logro.conseguido ? "logro conseguido" : "logro bloqueado";
+        const titulo = document.createElement("h4");
+        titulo.textContent = `${logro.icono} ${logro.nombre}`;
+        const descripcion = document.createElement("p");
+        descripcion.textContent = logro.descripcion;
+        const estado = document.createElement("span");
+        estado.textContent = logro.conseguido ? "Desbloqueado" : "Bloqueado";
+        tarjeta.appendChild(titulo);
+        tarjeta.appendChild(descripcion);
+        tarjeta.appendChild(estado);
+        listaLogros.appendChild(tarjeta);
+    }
+
+    const elementosEstadisticas = [];
+    respuestas.forEach((respuesta, indice) => {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = `revision revision-${respuesta.estado}`;
+        const titulo = document.createElement("h4");
+        titulo.textContent = `${indice + 1}. ${respuesta.pregunta}`;
+        const estado = document.createElement("p");
+        estado.textContent = respuesta.estado === "correcta" ? "✓ Correcta" : respuesta.estado === "tiempo" ? "⏱ Tiempo agotado" : "✗ Incorrecta";
+        const elegida = document.createElement("p");
+        elegida.textContent = `Tu respuesta: ${respuesta.elegida === null ? "Sin respuesta" : respuesta.elegida}`;
+        const correcta = document.createElement("p");
+        correcta.textContent = `Respuesta correcta: ${respuesta.correcta}`;
+        const estadistica = document.createElement("p");
+        estadistica.className = "revision-estadistica";
+        estadistica.textContent = "Cargando estadísticas globales...";
+        elementosEstadisticas.push(estadistica);
+        [titulo, estado, elegida, correcta, estadistica].forEach(elemento => tarjeta.appendChild(elemento));
+        listaRevision.appendChild(tarjeta);
+    });
+
+    // La revisión es útil incluso sin conexión; los porcentajes llegan después.
+    Promise.all([obtenerEstadisticas(), Promise.all(respuestas.map(identificadorPregunta))])
+        .then(([estadisticas, ids]) => {
+            if (version !== versionRanking) return;
+            const porId = new Map(estadisticas.map(dato => [dato.pregunta_id, dato]));
+            ids.forEach((id, indice) => {
+                const dato = porId.get(id);
+                elementosEstadisticas[indice].textContent = dato && dato.respuestas > 0
+                    ? `${Math.round(dato.aciertos / dato.respuestas * 100)} % de aciertos globales · ${dato.respuestas} respuestas`
+                    : "Todavía no hay estadísticas globales.";
+            });
+        }).catch(() => {
+            if (version === versionRanking) elementosEstadisticas.forEach(elemento => {
+                elemento.textContent = "Estadísticas globales no disponibles.";
+            });
+        });
+}
+
+function categoriasDelJuego() {
+    return [...new Set(preguntas.map(pregunta => pregunta.tipo))];
+}
+
+function mostrarMisLogros() {
+    const lista = document.getElementById("lista-mis-logros");
+    const resumen = document.getElementById("resumen-mis-logros");
+    const aviso = document.getElementById("aviso-almacenamiento");
+    const logros = obtenerLogrosGenerales(progresoLogros, categoriasDelJuego());
+    const conseguidos = logros.filter(logro => logro.conseguido).length;
+    const partidas = progresoLogros.partidas === 1 ? "partida completada" : "partidas completadas";
+    resumen.textContent = `${conseguidos} de ${logros.length} desbloqueados · ${progresoLogros.partidas} ${partidas}`;
+    aviso.textContent = logrosGuardados ? "" : "No se pudo guardar el progreso en este navegador.";
+    lista.textContent = "";
+    for (const logro of logros) {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = logro.conseguido ? "logro conseguido" : "logro bloqueado";
+        const nombre = document.createElement("h4");
+        nombre.textContent = `${logro.icono} ${logro.nombre}`;
+        const descripcion = document.createElement("p");
+        descripcion.textContent = logro.descripcion;
+        const estado = document.createElement("span");
+        estado.textContent = logro.conseguido ? "Desbloqueado" : `${Math.min(logro.actual, logro.objetivo)} / ${logro.objetivo}`;
+        tarjeta.appendChild(nombre);
+        tarjeta.appendChild(descripcion);
+        tarjeta.appendChild(estado);
+        lista.appendChild(tarjeta);
+    }
+    mostrarPantalla(pantallaMisLogros);
 }
 
 // Las estadísticas no interrumpen la partida si la conexión falla.

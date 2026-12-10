@@ -30,6 +30,8 @@ function crearJuego() {
     registrarRespuestaGlobal: () => Promise.resolve(), obtenerEstadisticas: () => Promise.resolve([]), identificadorPregunta: () => Promise.resolve('id'), guardarResultado: () => Promise.resolve(), obtenerRanking: () => Promise.resolve([]),
     cargarPreguntas: () => new Promise(() => {}), alert() {}, console, Math
   });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/resultados.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/logros.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/script.js'), 'utf8'), context);
   vm.runInContext('preguntas = [{tipo:"Deportes", pregunta:"Pregunta", opciones:["A","B","C","D"], correcta:2}];', context);
   element('nombre-jugador').value = 'Test';
@@ -50,6 +52,10 @@ test('al agotarse el tiempo espera a que el jugador pulse Siguiente', () => {
   assert.equal(juego.context.pendiente, undefined, 'no debe avanzar automáticamente');
   vm.runInContext('avancarPregunta()', juego.context);
   assert.equal(juego.element('resultado-fallos').textContent, 1);
+  const revision = juego.element('lista-revision').children[0];
+  assert.equal(revision.children[1].textContent, '⏱ Tiempo agotado');
+  assert.equal(revision.children[2].textContent, 'Tu respuesta: Sin respuesta');
+  assert.equal(revision.children[3].textContent, 'Respuesta correcta: C');
 });
 
 test('la barra avanza entre segundos sin saltos', () => {

@@ -42,6 +42,14 @@ El ranking global muestra los diez mejores resultados por categoría y número d
 
 Los datos se guardan en Supabase mediante la clave publicable del proyecto. Si falla la conexión, se puede seguir jugando, pero el resultado o las estadísticas pueden no guardarse. La clave de cada pregunta se calcula a partir de su categoría y texto sin modificar el JSON: si cambia cualquiera de los dos, empezarán estadísticas nuevas; preguntas con el mismo texto y categoría comparten estadísticas. Las respuestas y puntuaciones se envían desde el navegador y pueden manipularse, por lo que este ranking no es antitrampas.
 
+## Revisión y logros
+
+Al terminar, la revisión muestra cada pregunta, la respuesta elegida, la correcta y si se agotó el tiempo. Cuando hay conexión también muestra las estadísticas globales disponibles. Los logros de la partida son: acertar todas las preguntas, responder en menos de 3 segundos, conseguir 5 aciertos consecutivos y terminar una partida con algún fallo. Se calculan de nuevo en cada partida y no se guardan permanentemente.
+
+## Mis logros acumulados
+
+Desde el inicio se puede abrir «Mis logros»: contiene 14 retos y muestra el progreso acumulado de las partidas terminadas. Este progreso se guarda localmente en el navegador, no en Supabase ni por nombre de jugador: quienes compartan navegador comparten los logros. Al borrar los datos del navegador o cambiar de dispositivo se pierde o no se traslada. Las partidas anteriores a esta función no se cuentan. Los logros de la pantalla final, en cambio, corresponden a la partida recién terminada.
+
 ## Volver a jugar
 
 Al finalizar la partida, pulsa **Reiniciar** para empezar de nuevo.

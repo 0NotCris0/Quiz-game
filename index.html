@@ -34,8 +34,19 @@
 
       <button type="button" id="btn-empezar" disabled>Cargando...</button>
       <p id="estado-carga" role="status" aria-live="polite"></p>
+      <button type="button" id="btn-mis-logros" class="boton-secundario">🏅 Mis logros</button>
       <button type="button" id="btn-ranking">Ver ranking de esta selección</button>
       <div id="ranking-inicio" class="ranking oculto" aria-live="polite"></div>
+    </section>
+
+    <section id="pantalla-mis-logros" class="pantalla oculto" aria-labelledby="titulo-mis-logros">
+      <p class="etiqueta-pantalla">Logros</p>
+      <h2 id="titulo-mis-logros">🏅 Mis logros</h2>
+      <p class="subtitulo-resultados">Progreso guardado en este navegador; se comparte entre quienes lo usen.</p>
+      <p id="resumen-mis-logros" class="resumen-mis-logros"></p>
+      <p id="aviso-almacenamiento" role="status" class="subtitulo-resultados"></p>
+      <div id="lista-mis-logros" class="lista-logros"></div>
+      <button type="button" id="btn-volver-logros" class="boton-secundario">Volver al inicio</button>
     </section>
 
     <section id="pantalla-juego" class="pantalla oculto">
@@ -81,6 +92,15 @@
         <p>Fallos: <span id="resultado-fallos">0</span></p>
       </div>
 
+      <section class="panel-resultados" aria-labelledby="titulo-logros">
+        <h3 id="titulo-logros">Logros de la partida</h3>
+        <p class="subtitulo-resultados">Se reinician en cada partida.</p>
+        <div id="lista-logros" class="lista-logros"></div>
+      </section>
+      <section class="panel-resultados" aria-labelledby="titulo-revision">
+        <h3 id="titulo-revision">Revisión de respuestas</h3>
+        <div id="lista-revision" class="lista-revision"></div>
+      </section>
       <div id="estado-guardado" role="status" aria-live="polite"></div>
       <div id="ranking-resultados" class="ranking" aria-live="polite"></div>
       <button type="button" id="btn-reiniciar">Reiniciar</button>
@@ -93,6 +113,8 @@
 
   <script src="js/preguntas.js"></script>
   <script src="js/supabase.js"></script>
+  <script src="js/resultados.js"></script>
+  <script src="js/logros.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>
