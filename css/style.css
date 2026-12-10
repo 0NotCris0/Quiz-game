@@ -502,3 +502,63 @@ button:disabled {
 .oculto {
   display: none !important;
 }
+/* Retoques visuales de Quiz Arena */
+.cabecera-arena p {
+  text-shadow: 1px 2px var(--rosa), -1px -1px #008eaa;
+}
+
+/* Un poco más de aire entre la pregunta y las respuestas. */
+#pregunta {
+  padding: 0.9rem;
+  line-height: 1.35;
+}
+
+#opciones {
+  gap: 0.6rem;
+}
+
+.opcion {
+  min-height: 3rem;
+  padding: 0.6rem 0.85rem;
+  line-height: 1.35;
+}
+
+#btn-empezar,
+#btn-siguiente {
+  box-shadow: inset 0 0 0 1px #d4ffff66, 0 0 10px #10ebff45;
+}
+
+#btn-empezar:disabled,
+#btn-siguiente:disabled {
+  border-color: #788097;
+  background: #34394e;
+  box-shadow: none;
+  color: #d7d9e5;
+}
+
+:where(button, input, select):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  #btn-empezar:enabled:hover,
+  #btn-siguiente:enabled:hover {
+    background: linear-gradient(#8affff, #2ed3ed);
+  }
+
+  #btn-ranking:hover,
+  .boton-secundario:hover {
+    background: #172a48;
+  }
+}
+
+@media (max-width: 380px) {
+  .pantalla {
+    padding-inline: 1rem;
+  }
+
+  #pregunta {
+    padding-inline: 0.65rem;
+  }
+}
