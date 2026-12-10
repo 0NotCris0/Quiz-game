@@ -25,6 +25,10 @@ const estadoGuardado = document.getElementById("estado-guardado");
 const botoComencar = document.getElementById("btn-empezar");
 const botoSeguent = document.getElementById("btn-siguiente");
 const botoReiniciar = document.getElementById("btn-reiniciar");
+const botonPracticarFallos = document.getElementById("btn-practicar-fallos");
+const resumenPractica = document.getElementById("resumen-practica");
+const bloqueTiempo = document.getElementById("bloque-tiempo");
+const etiquetaJuego = document.getElementById("etiqueta-juego");
 
 const textPregunta = document.getElementById("pregunta");
 const botonsOpcions = document.querySelectorAll("#opciones .opcion");
@@ -59,6 +63,7 @@ let inicioPregunta = 0;
 let tiempoPartida = 0;
 let versionRanking = 0;
 let respuestasPartida = [];
+let practica = null;
 let progresoLogros = cargarProgresoLogros();
 let logrosGuardados = true;
 
@@ -189,15 +194,16 @@ function mostrarPregunta() {
 
     avisoTiempo.textContent = "";
     estadisticaPregunta.textContent = "";
-    inicioPregunta = performance.now();
-
-    const pregunta = preguntesPartida[preguntaActual];
+    const lista = practica ? practica.preguntas : preguntesPartida;
+    const indice = practica ? practica.indice : preguntaActual;
+    const pregunta = lista[indice];
+    bloqueTiempo.classList.toggle("oculto", practica !== null);
+    etiquetaJuego.textContent = practica ? "Práctica · Sin tiempo" : "02 · Juego";
 
     textPregunta.textContent = pregunta.pregunta;
 
     textProgres.textContent =
-        "Pregunta " + (preguntaActual + 1) +
-        " de " + preguntesPartida.length;
+        "Pregunta " + (indice + 1) + " de " + lista.length;
 
     for (let i = 0; i < botonsOpcions.length; i++) {
         botonsOpcions[i].textContent = pregunta.opciones[i];
@@ -207,9 +213,14 @@ function mostrarPregunta() {
 
     respostaDonada = false;
     botoSeguent.disabled = true;
-    botoSeguent.textContent = preguntaActual === preguntesPartida.length - 1 ? "Finalizar" : "Siguiente";
+    botoSeguent.textContent = indice === lista.length - 1 ? "Finalizar" : "Siguiente";
 
-    iniciarTemporitzador();
+    if (practica) {
+        textPregunta.focus();
+    } else {
+        inicioPregunta = performance.now();
+        iniciarTemporitzador();
+    }
 }
 
 // ==================================================
@@ -223,32 +234,41 @@ function bloquejarOpcions() {
 }
 
 function comprovarResposta(opcio) {
-    if (!partidaActiva || respostaDonada) {
+    if ((!partidaActiva && !practica) || respostaDonada) {
         return;
     }
 
     respostaDonada = true;
     cancelAnimationFrame(temporitzador);
 
-    const correcta = preguntesPartida[preguntaActual].correcta;
+    const pregunta = practica ? practica.preguntas[practica.indice] : preguntesPartida[preguntaActual];
+    const correcta = pregunta.correcta;
+    const acierto = opcio === correcta;
+
+    if (!acierto) {
+        botonsOpcions[opcio].classList.add("incorrecta");
+    }
+    botonsOpcions[correcta].classList.add("correcta");
+    bloquejarOpcions();
+    botoSeguent.disabled = false;
+
+    if (practica) {
+        if (acierto) practica.aciertos++;
+        textPuntuacio.textContent = practica.aciertos;
+        return;
+    }
+
     const segundosRespuesta = Math.min(SEGONS_PER_PREGUNTA, (performance.now() - inicioPregunta) / 1000);
     tiempoPartida += segundosRespuesta;
-    respuestasPartida.push(crearRegistroRespuesta(preguntesPartida[preguntaActual], opcio, segundosRespuesta));
-    registrarYMostrarEstadistica(preguntesPartida[preguntaActual], opcio === correcta);
-
-    if (opcio === correcta) {
+    respuestasPartida.push(crearRegistroRespuesta(pregunta, opcio, segundosRespuesta));
+    registrarYMostrarEstadistica(pregunta, acierto);
+    if (acierto) {
         encerts++;
         puntuacio += PUNTS_PER_ENCERT;
     } else {
         fallades++;
-        botonsOpcions[opcio].classList.add("incorrecta");
     }
-
-    botonsOpcions[correcta].classList.add("correcta");
-
-    bloquejarOpcions();
     textPuntuacio.textContent = puntuacio;
-    botoSeguent.disabled = false;
 }
 
 // ==================================================
@@ -304,7 +324,23 @@ function iniciarTemporitzador() {
 // ==================================================
 
 function avancarPregunta() {
-    if (!partidaActiva || !respostaDonada) {
+    if (!respostaDonada || (!partidaActiva && !practica)) {
+        return;
+    }
+
+    if (practica) {
+        practica.indice++;
+        if (practica.indice < practica.preguntas.length) {
+            mostrarPregunta();
+        } else {
+            const total = practica.preguntas.length;
+            const fallos = total === 1 ? "tu único fallo" : `tus ${total} fallos`;
+            resumenPractica.textContent = `Has corregido ${practica.aciertos} de ${fallos}.`;
+            resumenPractica.classList.remove("oculto");
+            practica = null;
+            mostrarPantalla(pantallaResultats);
+            resumenPractica.focus();
+        }
         return;
     }
 
@@ -331,6 +367,8 @@ function acabarPartida() {
     resultatPuntuacio.textContent = puntuacio;
     resultatEncerts.textContent = encerts;
     resultatFallades.textContent = fallades;
+    botonPracticarFallos.classList.toggle("oculto", fallades === 0);
+    resumenPractica.classList.add("oculto");
 
     mostrarPantalla(pantallaResultats);
     const categoria = selectorTipus.value;
@@ -351,6 +389,18 @@ function acabarPartida() {
     });
 }
 
+function iniciarPractica() {
+    if (pantallaResultats.classList.contains("oculto")) return;
+
+    const pendientes = preguntesPartida.filter((_, indice) => respuestasPartida[indice].estado !== "correcta");
+    if (pendientes.length === 0) return;
+
+    practica = {preguntas: pendientes, indice: 0, aciertos: 0};
+    textPuntuacio.textContent = 0;
+    mostrarPantalla(pantallaJoc);
+    mostrarPregunta();
+}
+
 function tornarAInici() {
     cancelAnimationFrame(temporitzador);
     versionRanking++;
@@ -360,6 +410,7 @@ function tornarAInici() {
     partidaActiva = false;
     preguntesPartida = [];
     respuestasPartida = [];
+    practica = null;
     preguntaActual = 0;
     encerts = 0;
     fallades = 0;
@@ -387,6 +438,7 @@ botoComencar.addEventListener("click", function () {
 });
 botoSeguent.addEventListener("click", avancarPregunta);
 botoReiniciar.addEventListener("click", tornarAInici);
+botonPracticarFallos.addEventListener("click", iniciarPractica);
 document.getElementById("btn-mis-logros").addEventListener("click", mostrarMisLogros);
 document.getElementById("btn-volver-logros").addEventListener("click", () => mostrarPantalla(pantallaInici));
 selectorTipus.addEventListener("change", prepararCantidad);
